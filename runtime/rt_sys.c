@@ -908,6 +908,14 @@ void sys_init(int argc, char **argv) {
         char p[1100]; snprintf(p, sizeof p, "%s/SOUND.DAT", save_dir);
         if (access(p, F_OK) != 0) { FILE *f = fopen(p, "wb"); if (f) { fputc(0x16, f); fputc(0xe0, f); fclose(f); } }
     }
+    // The CD's installer would also write CD.DAT and NORMAL.DAT (the DOS directories of the game). The game
+    // cuts each at its first space or line end without checking that it was read: with the file missing, the
+    // scan wraps around and zeroes a byte of an unrelated table (a car's sprite name: invisible, scrambled cars).
+    for (int k = 0; k < 2; k++) {
+        char p[1100];
+        if (host_path(k ? "NORMAL.DAT" : "CD.DAT", p, sizeof p, 0)) continue;
+        FILE *f = fopen(p, "wb"); if (f) { fputs("C:\\QUARAN\r\n", f); fclose(f); }
+    }
     snd_init();
     snd_start(headless);
     snd_set_volume(cfg.sfx);
